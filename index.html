@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questionário – Processo do Trabalho | MAGSUL</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<!-- EmailJS SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  :root {
+    --navy: #0d1b2a;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --cream: #f5f0e8;
+    --cream-dark: #ebe4d4;
+    --red: #b02020;
+    --green: #1a6b3c;
+    --text: #1e1e1e;
+    --muted: #6b6b6b;
+    --border: #c9a84c44;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Source Serif 4', Georgia, serif; background: var(--cream); color: var(--text); min-height: 100vh; }
+
+  /* HEADER */
+  header { background: var(--navy); color: var(--cream); position: relative; overflow: hidden; }
+  header::before { content:''; position:absolute; inset:0; background: repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(201,168,76,.05) 40px,rgba(201,168,76,.05) 41px); }
+  .header-inner { position:relative; display:flex; align-items:center; gap:24px; padding:20px 48px; border-bottom:3px solid var(--gold); }
+  .logo-img { width:80px; height:80px; object-fit:contain; flex-shrink:0; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.4)); }
+  .header-text h1 { font-family:'Playfair Display',serif; font-size:2rem; font-weight:900; letter-spacing:.5px; color:var(--gold-light); }
+  .header-text p { font-size:.95rem; color:rgba(245,240,232,.7); margin-top:3px; font-style:italic; }
+  .header-strip { background:var(--gold); color:var(--navy); text-align:center; padding:8px 48px; font-family:'JetBrains Mono',monospace; font-size:.8rem; font-weight:600; letter-spacing:2px; text-transform:uppercase; }
+  .header-autor { background:rgba(201,168,76,.15); color:var(--gold-light); text-align:center; padding:6px 48px; font-family:'Source Serif 4',serif; font-size:.82rem; font-style:italic; letter-spacing:.5px; border-bottom:1px solid rgba(201,168,76,.2); }
+
+  /* CONTAINER */
+  .container { max-width:860px; margin:0 auto; padding:40px 24px 80px; }
+
+  /* TELA INÍCIO */
+  #tela-inicio { background:white; border:1px solid var(--border); border-top:4px solid var(--gold); border-radius:4px; padding:48px; box-shadow:0 4px 32px rgba(13,27,42,.08); }
+  #tela-inicio h2 { font-family:'Playfair Display',serif; font-size:1.7rem; color:var(--navy); margin-bottom:8px; }
+  #tela-inicio .subtitle { color:var(--muted); font-style:italic; margin-bottom:32px; font-size:.95rem; }
+  .info-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:32px; }
+  .info-grid label { display:block; font-size:.78rem; font-weight:600; letter-spacing:1.2px; text-transform:uppercase; color:var(--navy); margin-bottom:6px; }
+  .info-grid input { width:100%; padding:12px 16px; border:1.5px solid #d0c9b8; border-radius:3px; font-family:'Source Serif 4',serif; font-size:.95rem; background:var(--cream); color:var(--text); transition:border-color .2s; outline:none; }
+  .info-grid input:focus { border-color:var(--gold); background:white; }
+  .info-grid .full { grid-column:1/-1; }
+  .temas-box { background:var(--navy); border-radius:4px; padding:24px 28px; margin-bottom:28px; }
+  .temas-titulo { font-family:'JetBrains Mono',monospace; font-size:.7rem; letter-spacing:2px; text-transform:uppercase; color:var(--gold); margin-bottom:16px; }
+  .temas-grid { display:flex; flex-direction:column; gap:12px; }
+  .tema-item { display:flex; align-items:flex-start; gap:14px; }
+  .tema-num { background:var(--gold); color:var(--navy); font-family:'JetBrains Mono',monospace; font-weight:700; font-size:.75rem; width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px; }
+  .tema-item strong { display:block; color:var(--gold-light); font-size:.93rem; margin-bottom:2px; }
+  .tema-item span { color:rgba(245,240,232,.6); font-size:.82rem; line-height:1.4; font-style:italic; }
+  .instrucoes { background:var(--cream); border-left:3px solid var(--gold); padding:16px 20px; margin-bottom:32px; border-radius:0 3px 3px 0; font-size:.9rem; line-height:1.7; color:var(--muted); }
+  .instrucoes strong { color:var(--navy); }
+
+  /* BOTÕES */
+  .btn-primary { background:var(--navy); color:var(--gold-light); border:none; padding:16px 40px; font-family:'JetBrains Mono',monospace; font-size:.85rem; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer; border-radius:3px; transition:background .2s,transform .1s; display:inline-flex; align-items:center; gap:10px; }
+  .btn-primary:hover { background:#1a2f47; }
+  .btn-primary:active { transform:scale(.98); }
+  .btn-primary:disabled { opacity:.5; cursor:not-allowed; }
+
+  /* CRONÔMETRO */
+  #cronometro-bar { background:var(--navy); color:var(--gold-light); padding:14px 48px; display:flex; align-items:center; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:.9rem; position:sticky; top:0; z-index:100; box-shadow:0 2px 16px rgba(13,27,42,.3); }
+  #cronometro-bar.aviso { background:#7a1a1a; }
+  #timer-display { font-size:1.5rem; font-weight:600; letter-spacing:2px; color:var(--gold-light); }
+  #cronometro-bar.aviso #timer-display { color:#ffaaaa; animation:pisca 1s infinite; }
+  @keyframes pisca { 0%,100%{opacity:1}50%{opacity:.4} }
+
+  /* QUIZ */
+  #tela-quiz { display:none; }
+  .progress-bar { height:4px; background:var(--cream-dark); margin-bottom:36px; border-radius:2px; overflow:hidden; }
+  .progress-fill { height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-light)); transition:width .4s ease; }
+  .questao-card { background:white; border:1px solid var(--border); border-radius:4px; padding:36px 40px 28px; margin-bottom:28px; box-shadow:0 2px 12px rgba(13,27,42,.05); position:relative; }
+  .questao-num { position:absolute; top:-1px; left:32px; background:var(--gold); color:var(--navy); font-family:'JetBrains Mono',monospace; font-size:.72rem; font-weight:600; letter-spacing:1.5px; padding:4px 12px; border-radius:0 0 4px 4px; }
+  .tema-tag { display:inline-block; background:var(--navy); color:var(--gold-light); font-family:'JetBrains Mono',monospace; font-size:.65rem; letter-spacing:1px; padding:3px 10px; border-radius:2px; margin-bottom:14px; margin-top:12px; text-transform:uppercase; }
+  .caso-pratico { background:var(--cream); border-left:3px solid var(--gold); padding:14px 18px; margin-bottom:18px; border-radius:0 3px 3px 0; font-size:.9rem; line-height:1.65; color:#3a3a3a; font-style:italic; }
+  .enunciado { font-size:1.02rem; font-weight:600; color:var(--navy); line-height:1.55; margin-bottom:20px; }
+  .opcoes { list-style:none; display:flex; flex-direction:column; gap:10px; }
+  .opcoes li label { display:flex; align-items:flex-start; gap:14px; padding:14px 18px; border:1.5px solid #ddd; border-radius:3px; cursor:pointer; font-size:.93rem; line-height:1.5; transition:border-color .2s,background .2s; }
+  .opcoes li label:hover { border-color:var(--gold); background:#fffdf6; }
+  .opcoes li input[type="radio"] { display:none; }
+  .opcoes li input[type="radio"]:checked + label { border-color:var(--navy); background:var(--navy); color:var(--cream); }
+  .letra-opcao { font-family:'JetBrains Mono',monospace; font-weight:600; font-size:.85rem; color:var(--gold); flex-shrink:0; margin-top:1px; }
+  .opcoes li input[type="radio"]:checked + label .letra-opcao { color:var(--gold-light); }
+  .submit-area { text-align:center; margin-top:40px; padding-top:32px; border-top:1px solid var(--border); }
+  .submit-area p { color:var(--muted); font-size:.85rem; margin-top:14px; font-style:italic; }
+
+  /* RESULTADO */
+  #tela-resultado { display:none; background:white; border:1px solid var(--border); border-top:4px solid var(--gold); border-radius:4px; padding:56px 48px; text-align:center; box-shadow:0 4px 32px rgba(13,27,42,.08); }
+  .resultado-icon { font-size:4rem; margin-bottom:16px; }
+  #tela-resultado h2 { font-family:'Playfair Display',serif; font-size:2rem; color:var(--navy); margin-bottom:8px; }
+  .nota-display { font-family:'JetBrains Mono',monospace; font-size:5rem; font-weight:600; color:var(--gold); line-height:1; margin:24px 0 8px; }
+  .nota-label { color:var(--muted); font-size:.9rem; margin-bottom:32px; }
+  .resultado-detalhe { background:var(--cream); border-radius:4px; padding:24px 32px; margin:24px auto; max-width:480px; text-align:left; font-size:.9rem; line-height:2; }
+  .resultado-detalhe strong { color:var(--navy); }
+  .email-status { margin-top:20px; padding:12px 20px; border-radius:3px; font-size:.85rem; font-family:'JetBrains Mono',monospace; }
+  .email-status.ok { background:#e6f4ed; color:var(--green); border:1px solid #a8d8bc; }
+  .email-status.erro { background:#fce8e8; color:var(--red); border:1px solid #f5b8b8; }
+  .gabarito-toggle { margin-top:32px; background:none; border:1.5px solid var(--navy); color:var(--navy); padding:10px 28px; font-family:'JetBrains Mono',monospace; font-size:.78rem; letter-spacing:1px; cursor:pointer; border-radius:3px; transition:all .2s; }
+  .gabarito-toggle:hover { background:var(--navy); color:var(--cream); }
+  #gabarito-area { margin-top:32px; text-align:left; }
+  .gb-item { padding:14px 18px; margin-bottom:10px; border-radius:3px; font-size:.88rem; line-height:1.55; border-left:4px solid; }
+  .gb-item.correto { background:#e6f4ed; border-color:var(--green); }
+  .gb-item.errado { background:#fce8e8; border-color:var(--red); }
+  .gb-item .gb-q { font-weight:600; color:var(--navy); margin-bottom:4px; }
+  .gb-item .gb-info { font-size:.82rem; color:var(--muted); }
+
+  /* SPINNER */
+  .spinner { display:inline-block; width:16px; height:16px; border:2px solid rgba(26,107,60,.3); border-top-color:var(--green); border-radius:50%; animation:spin .7s linear infinite; vertical-align:middle; margin-right:8px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  @media(max-width:600px){
+    .header-inner{padding:16px 16px;gap:12px;}
+    .logo-img{width:56px;height:56px;}
+    .header-text h1{font-size:1.4rem;}
+    .header-strip{padding:8px 16px;font-size:.7rem;}
+    .container{padding:24px 12px 60px;}
+    #tela-inicio{padding:24px 16px;}
+    .questao-card{padding:28px 16px 20px;}
+    .info-grid{grid-template-columns:1fr;}
+    #cronometro-bar{padding:10px 16px;}
+    #timer-display{font-size:1.2rem;}
+    .nota-display{font-size:3.5rem;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <img class="logo-img" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEA3ADcAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCADMATMDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD9UKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiim570AHFZHiTxNpPg/R7jVtb1G30vTrdd011dSBEUD1JNeHftOftseAv2abGW3v7pdZ8UMuYdDs3BlGQcNIf4F+vJ9K/ID9or9rbx9+0nrDzeItRa20ZWzb6LasVtosHjIz8zD+8a9HD4Kdb3paRMZ1FHY+vv2sP+Cqc9+Lzwz8Hw1tCd0UviaZcOecE26Edx/Gw+g7185/s5/t/fEv4Ea8WvNUuPFvh66mMl3puqzNIwLNlnicnKseeOlY/7Ov7GPjD46TQ6jcRSeH/AAsSGbULlMNOpPIhU8txn5iMV7h8dP8Agmu+l6KNS+HF7Nfz28X77Tb5wXnI6tG2PvH+6a8PE8ZcNZdjI5XVrLnf3L1ZpHC4ipD2qWx+jP7Pf7VHgL9pDQUvvC+pquoKM3OkXRVLq3PfcmeR7jivZT9a/mx03VPFXwj8ZefaTah4Y8SabLtbaWhmiYHlSPQ+hFfpf+yj/wAFTrDXzaeG/i2Y9L1Bj5cXiGJcW78AASqB8pP94cV9BVwanBVsM+aD7GUalnyyVmfpBRVPTdQttWs7e8s7iO6tJ0EkU8LhkkUjIIPcGrleVa2hv6BRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUm4UALTc8mnZFfOH7T37b3gP8AZs0+a1urldb8VMhMGi2bhn3djKR9wc9+auFOVWSjBXYm1FXZ7r4o8VaR4N0S71fXNRt9L0y1QyzXV1IERFAySSa/Mn9rL/gqnd6r9s8MfBzfZWmWim8UXEeJZFxgi3jI+UZP32GeOAOtfIf7RX7WXjz9pTXHuPEeotb6RG5a10a1Yi3hGeMj+Ij+81dB+zr+xb4v+OUkGp3UbeHvCxbm/uUIeYDk+UnfP97pXXjK+X5Bh3i8yqKKXQxj7TES5KaPG9D8PeKPit4qFrp1tf8AiPXb6Tcxy00sjE8szH+ZNfoR+zX/AME89I8G/ZfEHxGEOu6yCskOkL81pbnGcSAj96wPr8v1r6S+D3wI8IfA7Qhp3hvTVikYDz72UBp5mxglmx0PoKb8ZPjx4P8AgboZ1DxLqSQyurG2sYzunuGAztVfT3Nfy5xN4mZrxRXeV8OwcYPS63f+SPo8NltLDx9rXZ6Db28dnDHDDGsUUahUjjXCqAMAAY6AVIeR0rwv9lf9oa4/aK0vxNrL6eNMsLO9S3tLbcGcIVzl27k/SvYvFGoTaT4b1W9gA8+2tJZk3DI3KhYZHpkV/PuZZVjcFmP1LFfxbq+vVnu06sJ0+eOx5p8ev2YfBfx+0kx61Yi01qNCLXWLVQs8RPQE/wAa5/hb8Mda/ML49fsp+NfgHqDtqdr/AGnoTNtg1izUmJ/Zh/A3sfzr70/Z6/bv8LfFSeLQfEjR+GvEu4Qp5zAW903IyjcbTx91jX01qmk2WvabPY39tDe2VwuySGZQyOpHII54xX7Pk/FvEnh7XWDzKDlR7Pt5M8ethcPjo81N2kfkv+y5+3J49/Zn1CO1trg+IfCDybrnQb2QheR1hkwTE30G09x3r9fv2ef2rfAH7SWhreeGNUWPU40VrvR7shLm2Yj7pXowH95cg+tfn7+0h/wTpiuftOvfDEiKUnzJNBmYBTwSTE3rn+E+vavhzT9S8VfCHxlHc2st/wCGfEmmyhlYAwyxsD3GOh9CMGv6syXP8o4uw6r4GolPquv3HzdWjVwcrT1R/SbuHrS1+bf7J/8AwVMstdNl4Y+LQSwvzthh8QQr+6mYnGZV6J2+YcV+iularZ6zYwX1hdw3tnOu+Ke3kDo6nkMrA8j8a7K2HnQlyzQRmpaov0UmRS1zlhRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUhbHWjcKAEZhWP4o8WaP4K0W51jXtTtdI0u2UvLd3koijQD1JOK8I/ag/bi8Bfs12ctnd3a634r2/u9EsnBlUkEhpOcIvHfnkcV+QP7RH7V/j79pTWjc+JtRa30qNs2+i2jMtrDgnBK5+Zh/eIr0sPgZ1vflpEwnUUdFqz64/ay/4KpXuvC88MfB4yadp5/dzeJp4ytxJzg/Z1J+RSB99hu54C9a+B9B8PeKfi14s+zadbX/AIj12/lLufmlkdmOS7MT0yTlicDmvaP2d/2J/GPxumt9Sv4n8OeFiys1/cod86E8iJO59zx0r9NPg/8AAvwj8ENBj0zwzpkdvJtxcX0ihrm4Oc5d8cjPYcdK/N+LPErKuFacsNgv3lfy2Xqztw2X1cU1KeiPnD9m/wD4J56L4Jjtde+IQh13XR86aWpDWlu2QRnj94w9+Pr1r7Hb7Ppdnk+XbW0S+yqigfyAqevyr/bY/ae8UeNviB4g8Gabq4t/B+nzG1MFiSouyuNxkbqRuyMdODwa/m/KcNnfipm0o4ms1COr7JeSPoKsqOW0k4o+gf2lf+Chmk+DTd+Hvh15es6yu6KbV35trVhx8gK/vWB9Dt+tfnd4v8aa34+1651nX9Sn1TUrlt0k07HPPYDoB+H6VjYIHFJg1/aHC/BOV8L0FDC0059ZPdnyGJxlTEyvJ6dj9Kf+CXP/ACTPxZx/zEo//RZr668df8iTr/8A14XH/opq+Rf+CXf/ACTPxZ/2E4//AEWa+uvHn/Ika/8A9g+4/wDRTV/EXHH/ACWs/wDHH80fZYP/AHNeh+EN0zLfSsDgiRiCOD1PevqP9m/9vLxP8Jfsmh+JxJ4n8LR7Y03sPtNoueqNj5gB/Cx/EV8u3n/H1N/vt/M1Bg/hX93Y/h/LuIMuhhsdTUk4rXqtOjPiaeIqUKnNBn7q/Df4qeGPi14dg1vwtq0Wp2Uo525V4z3V0PKkH1Fcj8c/2ZvBfx80t49csRbauq7bfWLVQtzFg5A3Y+Zc/wAJFfkH8OPih4n+EviBNZ8L6rNpd4uBIEIKSqDnY6/xA+/qa/Sf9nL9vbwz8VlttH8VeT4Z8St8ql2xaz4xgq5PBP8AdNfyTxH4d51wZif7TyGblTWum69V1PqcPj6GLj7OstT4X+P37KPjX4A6hI9/aNqnh9m/cazZKzQlSeBJ/cb2P4E1u/sx/twfEH9mm+itrG7/ALf8KE4l0HUJGMIBbJaFgcxv16DHPINfrbqGm2Ov6bPZ31vBqFhcJtkhnQSRyL6EEYI/Cvhb9pL/AIJ0xXn2vxD8MnW3lw8s2gzt8rdwIW7d8Kx7AV9/wh4tYbMVHL8/jyVNuZ7fPszixWVyp/vKDuj7+/Z3/ay+H37SmiJd+F9TEGqKubnRL5lS9gxjJKAncuf4lJB/SvZy/av5s7W68WfCDxl5tvNqPhbxJp0mN0bNDPE3pnPQ/ka/Sn9lH/gqhZ6x9j8NfFzy9OvD+7i8RQrtgYAcecv8LE55HHSv3Kpg4zgq+FlzQfY8mNTXlkrM/SUNmlqhpOrWWuafb6hp91DeWNyglhuIGDJIpGQykdQRV7NeTZrc3FooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKbuoAdSN0pPMAr5t/ai/bm8A/s2afPaT3K6/wCLWj3W2iWThmzu2gyP0jUHPXn5TgHitIU5VHyxQm1FXZ7v4s8XaP4I8P32t69qVvpOlWUZluLu6cKkajqT/wDW61+YP7WH/BU6/wDELX3hn4R79O0w7oZfEky4mnUjBMKEZjHX5j83TpXyP+0R+1P48/aX8QteeKNSZNLilZrHRbY4trUE8DGPnYDA3Nz1xgcV1n7Ov7Evi/43SwajqCyeGvC5OW1C4j/eS4I+WNMgnP8AeJxxXTjcTl3D+HeLzOoopdDKPtK8lGmjxjw74Z8UfF3xcmn6Va3viHxBfuWIy0kj8ZLsx6AAcknAAr9Ef2b/APgntovgX7Jr/j1otf1xdssenqM21s2M4P8Az0YH144r6O+EfwR8H/BDQv7M8KaTHZB8G4u3+e4uGAA3O557fdB2jJwBUHxi+PPg/wCB+iPqHibUkilKFoLGNgbi4I/hRfr3Nfy3xN4l5rxTXeV8PU3GD0ut3/kfR4bLqWGXta71O/ghitII4Yo1hijG1UQAKAOAAPQD0qb8OK/Kz4if8FCfHPi7x9pd7osjeHfDWnXqzJYQE+ZcoGHE7Z+bIB+Ucc96/T3wv4gtvFXhzTNZsz/o1/bR3MeSCQrqGAPPUZ7HtX5PxVwVmnDdCji8xd3V38n5npYXGUsRJwh0DxPrCaB4d1PUXkjiFrbyTb5Gwo2qSMn0zj86/CfxNrE3iLxJquqThRPe3Ulw4QYXc7liAPTJr9fP20vFh8I/s6eLJlhWZruEWQVn248w7Sw46gH0r8cVr+j/AAJy32eCr45r4nZfI8DO6l5xgLSdjS0nY1/VR8ufpR/wS6/5Jn4s/wCwlH/6Lr668ef8iTr/AP2D7j/0U1fIv/BLr/kmviz/ALCUf/os19d+Ov8AkSNf/wCwfcf+imr/ADj44/5LWf8Ajj+h+gYP/c16H4Q3X/H5N/vt/Oov4qluj/pk/wDvt/Oo6/0Swf8Au9P/AAo+Bn8TCmbjuyDgg5BHFO7Gr2ueH9T8M332PVrC4065wGEdzGUJUjII46EelXUqUb+zqNa9GFna6R9L/s5ft4eJ/hG1vo/iXzvE3hgHGJGLXVuvby2J5A/utX6V/DP4r+F/i94bi1rwtqsGpWjECRUbEsDYB2SL1VgCODX4W+vNdV8Ofih4n+EviKHWvC2r3GlXqEFhGx2TAZ+SRM4dfYjvX4Rxl4U5fn0ZYrAL2Vby2Z7eDzSdG0amqP19+OX7M/gv486SYtbsFg1RFP2fU7YbJo2I4JI+8ucfKa/MP9oX9lDxj+z7etPf251Tw3JJ5cGtWygRkkEhXXOUbr164OCa+4v2bv29vDnxSjtdF8W+T4c8TELGrswFtdN0JQk/KSezHvX1TdWlprFjLb3MMN7ZXCFHhkVXjkRhgqR0IIPcd6/Bsr4o4k8OMZ9SzKLlRXR9u6Z7lXC4fMIc9PSR+R/7MX7bXj79mnUYreyu21vws0itc6HeOWQqBj903/LM4I6ccDg1+v8A+zd+1l4E/aZ0MXPhu/FvrMMavfaHcnbc2pP4Ydc/xLx9DxXwR+0h/wAE57e+Nzr3wuVbWf70nh6ZyUY5O5opGbgn+6ffB7V8KQyeKPhH4xiuIWv/AA14j0ubdHIu6KaJ1PUcdMj6HJr+p8l4hyfi7DqtgaiU+seq+R83Vo1sHLlmro/pP3UA5r81P2Tv+CqVpqS2nhn4xstneBVji8TQpiKdiwUCdFH7s4IO4fLw33eK/R3StYstbsYr3T7uG+s5hujuLeQOjD1BBrurYeph3yzQ4zUlcv0UitmlrnKCiiigAooooAKKKKACiiigAooJxTN3FACs3tWJ4u8ZaJ4D0G51rxDqlpo2lW67pbq8mWJF9Bk9z/WvBP2oP27PAH7NllNZy3C+I/FpDLFoVhKpdG25UzNn90hJHOCeSQpxX5AftBftUfEL9pTXje+LdWZNOVla20KxZ47C2IUgMkZY5c5bLsS3zHtgD0sPgp1ffnpExnVUdFqz65/as/4Koah4mW78OfCQTaVpzfLJ4hmXbcycnPlLn5VPHzEZ+lfCHhfwn4p+Lvi4WGkWV74g1y+k3Oyhnb5mwZJH7Lk8sx9K9q/Zx/Yj8W/G64t9U1RJfDXhMMrPfTxkTXCHORApHJwPvHgZ79K/Tb4R/BHwh8EfDyaT4V0qOzUqouLxwGubpgDh5XwNx5PbAycAdK/N+LPErKuF4SwuBtUr+Wy9TtwuX1cU+eeiPnD9nH/gnvovgM2uuePTB4g10Dcunrk2luwIIOcZdgB3GOa+x440hjWONVjjUYCqoAAHQAeg9q4vx98Y/Cnw0uNPttc1WKC9v5kgtrOM75pGY4GFHOPfpXbcFc9+tfx9xBmud59iKeKzVy5Kj93ovkfV0KVHDx5aW6Pin9pj/goNZeCbnUfC/gGD7frtu729xqdwhENrIp2kKhGXYc9RjjvX53+L/GeuePdcuNX17UrjU7+dy7SzuW6noueg9gK2fjR/yWDxx/2G73/0e9cb0r+9eC+EcqyLA06mFp+/JJuT3+8+HxmKq1qjUnoIa/VP/gnV8UR4z+DB8P3Eytf6BN5KpuAYwuSVIXrgHPJ9QK/K3mvpb9gT4pf8K9+OFrYXNx5Wna5H9jlB2hdxOUJJGcbsdDXB4n5Cs7yCqor3oar5F5bW9hXV9mfQ/wDwVC8Wmz8FeF/DwjcG8umuvMDYGEGNpH1Ir841zX1b/wAFIPGCa98co9KhluCmlWaRPG5PliRuSVGe4xzivlDoK28M8s/szhyhCStKSv8AeGZVPa4iTH03/GjJ5pf8a/VfM8o/Sn/gl1/yTXxZ/wBhOP8A9Fmvrnx3n/hC9f8A+wfcf+imr5F/4Jdf8k18W/8AYSj/APRZr668ef8AIk6//wBg+4/9FNX+cfHH/JbT/wAcfzR+gYL/AHNeh+EN0f8ATJv99v5moxUt1/x9S/77fzNRf41/olgv93p+i/I+Bl8TDHYV+znjH4A+EPjn8MNDsvEenI9yumwrb6hGAJ7cmJeVb+hr8Y+PWv3k8E/8iZoQ/wCnC3/9FrX8z+NmZYrK44LE4SbjJN7H0eT041HOMlc/Jv8AaI/Y08Y/Au4nv4YZNd8L7iU1C1RmeJR085QPl69elfPtfv3dWkN9by29zClxbyqUkikUMrqRggj0IJ6+tfEH7VX7Aegahpeq+MvAc0Xh28to5Lu80l+LOSNEJYxBVzG5wePunP8ADXLwL4v08a4YDOdJvRS7+pWNylwvOjsfnIuVIKkgjkMOPxr6i/Zw/bs8T/B9rbR/ERl8S+F12oqSNm4tVzyUY9RjPyn0r5dI9uelJjNf0PnORZdxBhXRxtNSTW/X5HgUa1TDy5oM/df4a/EnQfix4Ts/Efhq8N5plzkKzoUZWBIZWBHUHNcj8cv2a/Bvx60l4dcsvs+qKu231a3AE8WD0z3HXgivOP8AgnSAP2btP/6/rn/0Ya9o8W/GLwp4F8W6T4e1/VI9MvtWjaS0a4+WN8HG3f0DE+tf52YzDY7h/iKvhsjcr05O1t7I+/hKNfDxlW6n5SftA/sk+NPgJeSXF3avq/hxmYxavZxsyKu4ACUY/dscjrwcjBrS/Zl/bW8ffsz38cGmXX9s+GSxM2hXrkw5JGWQ5yjcdj1r9db2xstc02a0u4Ib2xuozHJDKokjlRhggqRgqQe/rXw3+0t/wTrs9UN54j+GAWyu2LTTeH5WAgbjOLc4+Ukg/KTjngjpX9IcIeLGGx9suz+PJU25ns/XseBi8slT/eUHofd/7N/7XngD9pbRxL4d1EWmtRrm50S+ZUuoyMbiFz8yZI+Zfbp0r29nx1r+bJX8V/CXxgrxSap4U8TadJlZIme2uoGwQSCMMMgnoe5r9Iv2S/8AgqpFqb2Xhb4xiK0uWKQW/ii2QJC/ygE3a5+Viw/1iDb833V25P7pUwcakPb4WXNB9jx41bPlmrM/S1TuGaWs3RdcsPEOl22paXeQ6hYXMayQ3Nu4dJFIyGUg9DWjurymmtGdHoLRRRSAKKKKACimGTHJr5o/an/bw8Cfsz2ctg7jxL4yKK8OgWcpUhWON0su1ljXA9Cx4wvUjSnTnVajBCbUVdnvXjTxtofw98N32v8AiTU7fR9HskMk93dNtRFHv6knAAGSSABzX5e/taf8FSdR8Vfb/C/wo36VpeZIJtflX99cL93dAP4AefmPPTpXyN8fv2nvH37SXiIaj4u1VpLaEuLPSbUeVa2qM27aqdz0G5iWO1cngV3f7N/7EHiz44G31jVN/hjwg3zLqE0YaW5wwBWKMkHk5+c/LweuMV047FZdw9h3i8zqKKXQxiqmIlyUkeJ+F/CPiz4weLTY6PZX3iPXrtmlkO4ySN3Z3dj092Nfop+zd/wT50L4etba947aDxH4gjZZI7FV3WkHy8hgR+8IJPJGOBX0b8KPgv4S+Cvh5NI8K6VHZQ/ekuGJeaZiBlnc8k8D2GBWX8bP2hvBvwH0M33iTUVF5IrG10yDD3NywHRV7DJHzMQBkV/LXEniRm/Flf8Asrh+m4wel1u/8kfR4fL6WFj7TEPU9Cmms9H095JHhsrK2jyzEhI4o1HfsAAP0r4p/aS/4KI6d4bNzoPw2Eer6kD5cusyrm3i45EY/jOSOTxwa+Wf2hv2xPGXx6upLRpW0LwwHJh0m0kPzL2Mr/xn8ABnpXgvHTFfdcGeEEKMo4/Pnz1Hry9PmceLzVy/d0NF3PRPBnizWPG3xq8N6vr2pXGq6lPqcG+4unLN/rBgD0A9AMV+3a42g1+F3wj/AOSoeFP+wnb/APoYr90T/q/wr5rxnoUsNjsDSox5YrZI6MoblCbbuz8M/jT/AMlg8cEf9Bu9P/kdqyPBPhlvGfjDR9CSXyH1C6S3V+oUscA/nWp8Y23fFzxqf+o1eH/yO9XfgL/yWnwV/wBhW3/9DFf1FRxEsJkMa8d407/cj5uUeevyvuc14w8LX3gnxRqehalCYr2wnaCRWBH3SRkcdxz+NVdD1efQdZstRtnaK4tZkmRl6gqwOR+XevuH/gpZ8D/sGpad8SdLtsW9zts9U8tDhZB/q5WIX+LldzN12ivhCsOGs6ocTZVDErXmVpLz6hiKLw1XkOq+KHj68+J3jjUvEV68jzXbA/vSCwAUAAkD2PbvXU/sy/DU/FT4x6HorDNsrNdXPQkRRjc3B69BxXllfoR/wTO+GJtvDHivx3dwuGuc6dZszKVKqN0hxjcGBKjr0J/Dj4ozSlw3k7nT02jH5lYam8RW11PhHxvGkPjPX441CIuoXCqqjAAEjdB9OwrG/h/Gtvx5/wAjx4h/7CNx/wCjWrEH3a+ty6bqYOlNvVpHNU0m0fpT/wAEuf8Akmviw/8AUSj/APRZr678d8+Cdf8A+wfcf+imr5E/4Jcn/i2fi3/sJR/+izX2D4rs5tS8MavZ2yeZPcWc0UabgMsyMAMk9yR1Nf55cdSUeNKkpOyU1+h95gv9zSR+Dl1/x9z/AO+38zUVdR8QPhx4o+G+ty2XibQb/RbhnYoLyFkV13EblbGGXPdTiuVya/0KyzE0MThacqM1JWWzufB1IyjJpoVulfaHwV/4KSa94RsrTSPGmjx67p1uiwx3dmRFOiqAo3D7rYA/lXxd1pAvNeXn3DeXcSUPYZhT5l08jShiKmHlzU2ftb8Kf2m/h38YreI6F4ht1v34OnXjCG4DH+EKT8x/3Sa6v4oaddaz8N/FFhYwtcXl1plxDDEuMu7RsFA9ySK/CqGaS3kEkLtFIv3WjYqw9wa+hfhL+3V8UPhbJb29xqY8V6PGQGsdYJdtuRwkv31IAOMkqM9DX805t4L1cDiY43JanNyO/K/LzPo6OcKpHkrKx4Z4m8K6z4P1V9P1zS7vSr1esN3C0TdSMjI5HHWsvOOtfp14b/a5+Bf7SemJovxA0e10O+kGPJ16NHg3EEZjuQBgj1YIeeK5X4nf8E0/D/ieB9W+GHiZLATDzI9P1FzPasCcjZMuXVceqvX6lgfEFYJrCZ9hpUJrS+8X8zzKmAc7zoy5j1D/AIJ05/4Zt03/AK/bn/0a1eGf8FTv+Rk8Ef8AXrN/6GK+oP2N/hj4h+EfwXtPDniazWy1WC6ndo1lWRSrOSpDKSMc18v/APBU7/kZPA//AF6zf+h1+C8NVqOM8R6lSk1KDcvQ9vEKUMvSe55j+zj+3T4q+D81tpPiJpvE/hYNgxzSZubdcYHlueoBxw3qa/S34W/GDwr8ZPD8er+GNUivoSFM0OQssLEZ2uvUEc9eODX4Z8eldJ8P/iR4j+FviC31rwzqs+l38LZ3RN8rgfwuuCGU+hFftfGfhVl+fJ4rAr2Vby2fqeRg80nRajPVH7D/ABu/Zu8F/HjSWg1/T1i1FQTDqtqAlxG2CBlsZZQcfKc9K/MP9oH9kfxr8A7iS6vLc6v4c+UJrFmp8sFs/K69UIIPUY6euK+1/wBmv9vzw98T/segeMxD4a8TOVijnZiLS9cnja2P3bZ/hY9xgnpX1hc2ttqlm8NxFFd20q4aN1DKwI6EHtX4HlnEvEvhri/qeYwcqN7We1vJnuVMPh8wh7Sm9T8iP2Y/20vHv7NWqxR6dfPq/hiSRftOi3js0ewEk+UT/q2wT04r9f8A9m39r7wF+0xo6PoF8tpr8cIlu9BumAuIBkrkcYdcj7y+ozjNfCv7SH/BOW01hbnXvhcVsr/70vh6V8QzsTkmKRmxGefukbeOor4JZPE3ws8Xcm/8N+I9MnyGUtBPBKjAggjnIYDoewr+p8j4iyfi+gquCqJVOseq9T5utQrYSVpq6P6Ut3HSlBzX5mfsof8ABViO6a28NfGbbbyEsIvFlvHhCSRtS4gRfl4JHmKMcLlRy1fpHpesWWuWEF9p11DfWU6h4p7eQOjqRkEEHnINd1bD1MO7SQQmpo0aKbk0Vzln5c/tzf8ABRLxvofiLUPh/wCCtI1HwP5KxmbVtSg8u9lUglhEhGFQn5d2SflbGK/N7dNrGpb7m6LXNzLmS5upCcszcu7H3JJJz3r+hL47/s3+A/2ivDr6V4w0eO5kUf6PqEPyXVuwOQUkHIGSeDwcmvyD/as/YD8dfs1yXOs26v4p8Dqd39tWsWGtQWwq3CZ+U8j5x8pyOmcV9PgcRQ9n7Ne7I4qsJXu9T6N/ZN/Yb8GaXoeleM/Et5Z+NNQuYo7i2hgbfY27Bt2Qc/vWBCj5hjhhg19pBQihVAAAwABgY9AK/FX4HftKeNfgHqhn8P35l06QgXOlXWXtpVBDEBc/K3X5lwfmPrX6d/s9/tbeDP2grNLayn/sfxKqs02iXT5l2jGXjbAEi4PYZGDkCv438T+FeJY4mWOrzdaj0t0XofV5bisO4qEdGeZ/tlftha58FpB4c8OaDcW+qXkRKa1fxEQJggExD+MgZ6njivzR8UeKtX8ba5d6zruo3Gq6ndOXlurlyzEk5/AAk4AGB2r9xPH3w58OfFDw7c6L4l0uHVLCdCjLKvzJn+JG6qQQDkdCBX5y/tKf8E/fEHw7a81/wIJvEXhxS8slhgG6sowufX98o56DdgDg8mvrfCnijhvCU44GrTVKv/M+vz6ehyZnhsRNuopXifIPFJ/FSAhulL9K/ryEozSlF3TPlXpudd8JP+SpeFP+wnb/APoa1+6Df6s/T+lfhd8I/wDkqHhT/sJ2/wD6MWv3Qb/VH6f0r+PfG7/kZYL+uqPrcm/hzPww+MH/ACVrxp/2Gbw/+R3q98B/+S1eCv8AsLW//oYqh8Wju+K3jI/9Rm8/9HPWh8B8/wDC6fBX/YWt/wD0MV/R9X/kmpL/AKdf+2nz0f8AeV6n7NfE/wCH+nfFDwHrPhnVIlltNQt2iywBKMQdrj0YHByB2r8SPiD4I1H4b+MtW8N6rGUvdPnaFjzhgDw49iMEfX1r94AK+Cf+Ck3wIa8s7P4j6TaEy24FtqflISTGT8sjYXoD3JHWv5K8IeLHleazyuvL93Ubt5M+pzXC+1pKpHdH59WdrJfXkFrCMyzSLEi9PmYgAfma/bT4J/DyL4WfBfQvDaJtktbEGbhQWmZSzkkDk5JGT1wK/ML9iH4Zn4k/HzRhKhew0k/2hOVZQPk+6CCOQW9BX693q40+f0EbDH4GvrPGPPvaZhhMqpy0TUn+hy5TQtTlVZ+Evjvjxx4hyP8AmI3H/o1qwz0rc8ec+OPEP/YRuP8A0a1YR4Ff1XlX+40v8K/I+ZqfxGfpR/wS5/5Jp4s/7Ccf/os19r/xCvin/glz/wAkz8W/9hKP/wBFmvtYLzX+cfib/wAlPivU+/y//domV4k8LaP4y0qTTdc0u11awk+9bXsKyJ6AgEdeeo5r5O+Lv/BNrwb4raW98F3snhS8PItG3TWpPbAzuUfQmvsjaKNor5rJeLc3yGalgq7SXTodFbC0q6tOJ+MXxX/ZJ+JfwjeeTUtAmv8ATI+RqOnKZoscnJAGRwO44rxrpwevpX7/AMsKTRujqHRhhlYZBBGCCPSvCvi3+xf8Mvi5HNNcaMuiatIS39paSBDJu45ZcbX/ABFf0vw345Rly0s5p2/vL/I+dxGTdaLPx2+gpeq19Y/Fz/gnN8QPA/m3vhWSLxnpi5byrcCG7QDnmNjh+P7rEn0r5Z1jRb/w/qVxp2qWNzp2oWzGOa1u4WjljYdVZSMg/UV/S2T8TZVntNVMDWUvK+v3Hz1bD1aLtONilXoHwx+P3j34P3CN4X8RXVlbBtzWMjebbPzkgxt8oz04wa8/GKVhXr43LsJmFJ0sTTUo+epjGpKDTiz9oP2U/jDqnxw+D+neJtZtoLbUXkkgmFtkIzIxUuBnjOOma+TP+Cpv/IzeB/8Ar0m/9DFe6/8ABOn/AJNs07/r9uv/AEa1eFf8FT/+Rl8EH/p1m/8AQxX8UcLYWjg/EedCgrRTlZH2GJk55epSPhSk2ijnbSMRX9z9NWfFiEY7Zr6k/Zl/bX8a/DC90/w3qMdx4v8AD8jrBBZMxa6hywwImxlhyflJPboBXlnwJ/Zy8Y/tAa59l8P2Xl6XDIqXurXHEFsCMn/ef/ZXnkdBzX6dfs9/sieDPgHZRXNvAus+JWjVbjV7tcsWyWPlpkiMZI6c8DJzX4H4kcVcN4TCTweOiq1V7R6r59D3Mvw2IlNTg7I9o0bUhq+l216La4tPOQP5NymyVcjow7GvOfjl+zj4M+PmjvbeILAR6nFE0dpq9sAtxbEkHjkblBH3W9WxjOa7Xxv480D4b+HrjXPEuq2+kaXb4D3Fw2BuPRQOrMeflXng1+cf7SH/AAUI1z4gLd6D4CWbw5oEgMUt8SBeXK7uoOP3SkAcA55PPav5Z4J4bz7NsxWJyhOlC/xdEv1Pp8ZiKFOHJW1Z8/8Ax5+EC/BXx9e+Hk13T9diikYRzWcgLqoI+WVR9xxn7uex9K7X9mj9s74gfsy6hHFo93/avhhnZ5/D14x8hmYDLI2MxsCB90Y5PFedfC74R+NPjx4vGheEdHutf1eY+ZOy8pEpYBpZZCcIoJ+8x5yMc1+s37Kf/BNXwh8E/s2v+Mjb+MfF6jcpkj/0O0JIIEcbfeYY+8w9eBX9/wAZrC4OFHFy55pa+bPh0nKfNBWR7P4K/aYXxh4T0nWx8O/G1v8AbrdZjCdJLbCRyudwzg98UV7ZHGEQKoAUdBiivnueHY7R+BUU0EVzC8UsSyxOpVkYZBB6gj0IqaisdtgPz4/ay/4Jb6F46W98T/CkQ+HNeKyTTaC3FleSFtwEZz+4YncMAbOV+4ASfy68YeC/Ffwf8YS6ZrlhfeHde0+bA3homVlIIdHHUcghlPcV/SUV4ryz47/s4+B/2iPDZ0rxbpMdxIisLXUIwFuLZmGNyOB1HoeK9WjjU4+yrrmi+5zyp680dGfmf+zf/wAFGLrSxb6B8UN97bDIj8QRIDKoABVZI1HPORuHqMjqa/QDw94k0vxVpMGp6Pf2+p6fOqvHcW0gdGBAI5HcgjrjqK/Lj9qr/gn746/Z0mudYsIZfFXgoOSup2kZaa2XbuzcIB8gAB+cfLx2yK8r+Bv7R/jH4C6wlxoN8ZdMeQPc6RcMTbz8YyVzwcHqMHpX4txf4UYPN1LH5G+SrvZbP/I9XC5nKj+7rbH6LftH/sQeFPjZ9p1jSFj8N+LZD5jX0SkxXTBThZUyBk8fMBn61+ZvxV+DPi74Ma8+l+KdKlspuDHcL88EoOSCsg4PQ9+xr9VP2ef2u/Bvx8s47WC4XRvEiqol0q7dVZ2xkmI5/eKMHoMivVPHPw/8PfErw/Lo3iXSrfV9OlO4wzqGww6Mp7HPpivzLIOPs94FxKy3PISlTXfdej6no4jA0MbH2lHc/E74Rf8AJUPCn/YSt/8A0YK/dCT/AFL/AO7/AEr88PG//BP/AFf4a/EnQvEXgqd9a8Nw6hDLNZzH/SrdRIDwMfOoH48V+hsv/Hu/+6f5VXifxBgOIq+AxeBnzJ9Oq16hltCph4zhNH4X/FY5+KXjA/8AUYuz/wCRnrS+A3/JavBX/YVt/wD0Osr4qHd8TvFx/wCovd/+jnrU+Av/ACWjwV/2Frf/ANDFf1pWX/GOS/69f+2nyy/3j5n7ir0FYPjjwjYePPCmqaDqUKz2d9A0TrIoYcggHBGMg+1by9KNor/MGGJqYPGe3pOzjK6+8/SOVShyvY+X/wBir9nG7+Btr4qn1WAjULq9aC3lfB3W652svy5APue1fTN9/wAeFx/1zb+RqcgelQah/wAeNx/1zb+Rr3cZnOJz7N4YzE/E2jCNKNGk4R2Pwh8df8j14h/7CNx/6MasT/Gtvxz/AMjx4h/7CNx/6NasT/Gv9Qsr/wBxo/4Ufm9T42fpR/wS5z/wrXxZ/wBhKP8A9Fmvtmvib/glzn/hWfi3/sJR/wDos19sc1/nH4mf8lPivU++y7/doi0VGzBVJY4A5zXz18Zv24vhx8JfPs4b8eJ9bTIFjpTh1Vh2eTO0c+mTXxWVZDmWdVVSwVFzb7LQ7alanRV5ux9DZ/KjdX5E/Gb9ub4i/FqSW0trweGdEY4+x6axVnGRw8h5PQe1fq/4Mkabwhobuxd2sYGZjySTGuT1r6/ingTG8J4OhiMdJc1T7K6HJhsbDFSlGGyNj/8AVXlP7Rnwz8J+Ovhn4jutf0Cx1O7stMuJba7mhHnQsiMylJB8ygMOgODXo3iDxFpvhXR7rVNXvoNO0+2QyS3Nw4VFAGSck+3/AOuvz9/ae/4KFR69Y6l4U+HcCyafcK9vdazdICJo2XayxxkfKDk/MeenSujgPIc8zLMadXLlKMItXeqVhY6tRp02qm58JMAHIA4zgUN0pvP/AOulb61/pVTTjTSerSPzzdto/WL/AIJ0/wDJtum/9ft1/wCjWrwr/gqd/wAjJ4IP/TrN/wChivdP+CdRx+zbpv8A1+XX/o1q5r9tn9nnxX+0B8QvBtj4ehjitLe1kN3qFwSIYAXHB45OOw5r+GMux2Hy3xFr4rFTUYRcrt+h9pUhKpl6jFaux+ZNjYXOqXUVrZ28t3cyHbHDCpZm74AH9K+4/wBm3/gnXeau1tr/AMTw9lZZWSPQY2xLMpXP71lPyDkfKOfpX1L+z3+yR4M+AVpHc2dv/a/iMqQ+r3igyjcBlUHRRgdhnrXp/jv4geHvhn4fuNa8Sarb6Vp8Kk753ALnrtQZ+Zj/AHQPevf4t8WMbm9V5Zw5F2enMt36HPhcrhSj7TEM0PD/AId0zwlotrpOj2MOnadaII4LaBQqooHSvn/9oz9tzwh8EY5dL0to/E3ikBQtjbyDyYdwyDJIOhAx8o55HSvlX9pH/goJrvxA+06H4DM3h7QCWja+zturlSMEHH3FOT0OfWvnT4T/AAb8ZfHbxdFoPhHSLjV7+VwZp8EQwAknfLJjCrwfvHnGBk1vwl4S1cVNZnxLLfXlf6ixWaKK9nh0SfFj40eMPjl4iGpeJ9Tkv5QdttZxjbDACeFjQevr1PHJr6Q/ZR/4Jr+MPjYbPxB4xM/g/wAHP5cq+Yn+mXseQSI0I+QFR99h/EODzX2h+yj/AME2vCPwSWy1/wAX+T4r8YptkVpFza2bgZxGp+8QT95vyFfaKqqqAoAHQYGB0r+kI1cPl9JYXL4KMV2PBUJVHzTepxfwl+DPg74H+FoPD3gzRLfRtPTl/LBaSducvJIfmdiSeWPAwBgACu3K+lOorypSlJ3budSstEFFFFAgooooAKTaKWigCGeGOeFo5Y1kjYYKOAQc9sV8CftXf8EtfDnj/wC1+JPhWtt4U8QNtaTQwBHptxjIJjVV/cuQR935DgfKCS1foDSN9K2o16lCXNBkSipLU/m28W+DfF3wb8YnTtcsNQ8MeILGTeokBhlRlPDowPIyMhlJHSvsD9m3/gote6OLbw/8UN+oWaqsUGvwrunT5sZuBu+dQp+8vzfLzuzmv04+OP7Ovgb9oTw3JpPi7R47ltuIb+IBLmAg5ykmM49jx1r8iP2qv+CfXjr9nmS81rToZPFXgiPdK2p2sfz2ke7gTJnsCMsoxwelZ5vk2U8WYd4fMKa5uj6/Jk06tXCy5qb0P1E8O+JtJ8XaTBqmi6hbanp04zHdWsiyI4zjggnvmtCVS8bqO64H5V+KHwR/aM8Z/AfV1uPD+oM9gxxPptwS8EgyM/LnhiB94V+nn7Pf7Xng34928VnbzDR/Eu0l9IunAdsAZZGxhh16c1/HPF3hnmnC9X61hV7WindNbr1PqsLmNPErllpI/Mj9o34V+Kfht8TdePiDSLiwgvtQuLi1umUmGdGctuRxweGHQ96yPgH/AMlo8E/9hW3/APQ6/aTxt4D0H4i6Dc6P4h0y31PT51KtHMgbbxjKnGQQO4NfEGufsA6r8O/jF4Y8SeCpm1Xw5FqkU0tnMwE9qgYEnOfmX9a/YuH/ABTwWaZTUy3HpUqqg0r7PT8Dy62WTp1VUp6q5+gC9KWmU5elfxbW/iSa7s+vQfw1X1E/6BcH0jb+Rqx/DVbUv+PG5J6eW38jXTl/+90vVfmTU+Bn4SeOufHPiE/9RG4/9GtWH/jW14658beIT/1Ebj/0a1Yn+Nf6w5X/ALjR/wAKPy+p8bP0q/4Jdf8AJM/Fn/YST/0Wa+xvEGqHRdCv9QEfm/ZbeSfy843bVLY6d8elfHH/AAS5/wCSZ+LP+wnH/wCizX1545H/ABROv/8AYPuP/RTV/nnx5TjU4yqQkrpzR95gm1g012PyN+OH7YnxH+M0t1p97q39jaAWZf7J0rdDE6g9JGzukBABwx25HAFeF+/JPWp7v/j8n/32/majr+/slynBZbhKcMJSUFZbI+GrVp1JNyYyv1u+Jn7YHgv4D+A9GtZJ11vxIdPgCaTZSKXRjCpBkP8AAvPfmvyUp088l1M8s8jyyvy0jsWY9sk/T1r57ijg3B8V1cO8a/cpNu3e5vhsZLCxlydT0743ftJeNfj3q32jxBqBi05Gzb6TaFktoewIXPzNj+JiTXlu3uaX6Uh/Gvr8BluEyqgqGEpqEV0RyTqSqS5pu7A8VY03S7vW9Qt7Cwtpby9uHEcNvChZ5GJAAAHck16f8Cv2afGfx81RI9Dsmt9IR9txq1wuIIfXB/iPsK/Tr9n39k3wb8BLBJrS1XVPEDKvnatdIGfcBg+WMfIDk9PWvzLjHxJyvhim6UJe0rfyr9T0sJl1TENNqyKn7E/w7174Z/AbStK8R2D6dqbSzXDWspAkRXcsoYdjgjg9K94Nc948+IXh74ZeH5tb8S6pBpWnQnBlmJ5YjhVHUk46AetfnB+0h/wUA1/4hfadC8Dmbw9oDDZJd7tt1Pg9QwPyKeOAa/kDLeGc58Qs1qY2FPkhN3cui9O59XVxNLAUlFu7R9V/tHftweEvgrBc6VpDR+JfFmxglrA4NvbuDgeewPGOflX5uO2c1+Z/xY+NHi/43eJDqninVJb6RnY29lHlbe2Vj9yKPPyjgdeTgZJp3wk+C/jb4++LP7F8IaRca1qDFXuZs4igVmA8yVycKMknk5OD1r9Z/wBlL/gm/wCD/gfHaa94rEPi7xgo3bpow1pbHPGxDnLDj5j3z0r+v+GuC8m4Nopwip1usnvf9D5avi62Mlv7p8X/ALKX/BNPxd8aDaa943N14P8AB7ZIXaFv7odjGrKQinP3mB6DAPUfrT8Kfg94P+CfheLw74M0K10PTYyGZYU/eTPtC+ZK5+aRyFA3MScAD0rso1CqFUAAcAAYFScV9JiMXUxL97YxhTUPUQc9qXFLRXDbuahRRRTAKKKKACiiigAooooAKKKKACoLq3iubd4po1likG1kdQQQRggj0qeij0A+Bf2tP+CX/h/4ltqHij4ZvF4Y8UOXnm0tl/0K/kPPHP7hye6jaSTkZOa/K7xr4F8V/BvxfPo3iHTrzw9rti/Mch2sD1DK4OGB/vKce9f0ktXmfxw/Z58D/tCeGzpHjHRo73aG+y3qZS4tXK43I47j0ORwMivVo473fZV1zRfc550r6x0Z+YP7Nv8AwUWv9FktPD/xQL6jp2RHF4gjX99AoXAEsar+8GQPmB3ck/NX6C+G/E2leMNGtNW0a+h1HT7qMSQ3FuwZWU98+v1A9xX5g/tUf8E9fHP7PlxcatpEU3i3wYGUJf2sRM8OQciWMZwAR94ccivIPgj+0V4x+A+tJdeH79n055Fa50uY5gnx6jscdxX4vxj4T4HOoyx2S2p1P5ej/wAj1sJmc6HuVldH7Z5zS14J+z1+2B4O+PFnDapcJo3iUKvnaXdOFLMTjETH74z6c8ivefvV/GmbZLjskxDw+NpuMl3PrKVaFaPNBjqzPEUnk6HqEnTbA5/JTWkOlc74/uPsvgfXps48uymb8kNc+VR58dRj/eX5l1PgZ+GviqTzfFGsv/evZj+cjGstqm1CY3F/cyk5MkrN+ZJz+tQ/w1/rDgI8mFpxf8q/I/LajvNn6U/8Eu/+SZ+LP+wlH/6LNfXXjrP/AAhXiD/sH3H/AKLavkX/AIJdf8k18Wf9hJP/AEWa+ufHX/Ik6/8A9g+4/wDRbV/njxx/yWs/8cfzR97gv9zXofhFdf8AH3P/AL7fzNRZ561Lef8AH1N/10b+ZqDnvX+iOC/3en/hR8DP4mOyKN3oabXrHwL/AGZvGfx61UR6LYta6Up/fardKVgVQcEA4+ZuvA9K58xzTB5TQliMZUUYruVTpzqvlirnmNjp91q95FZ2NtLd3czbY4YELszE4AUDuTX3T+zb/wAE5Zr37N4h+KbGGDO6Lw3A3zOpHDTSKw2jn7i/ieor6j+AH7J/gz4B2cc1hbDUfELJibWLlR5pzjKoM4VfpXo3j34ieHfhj4fn1nxJqkGmWUKs2ZXAaTGMqi5+ZuR0HcfWv5E4s8V8bnNV5bw5F2enMt36dj6vC5ZCivaYhmnoeg6b4W0m307S7OHT7C2QRx28CBVRQMAAAdhXzz+0d+3J4T+CYuNH0gJ4m8WqdjWUUhWG1JXIaWTacnJHyKc4B+71r5V/aQ/4KA+IPiG13oXgdpdA8PEtG16CBc3SEY54+QHnpzXz78Jfgj42+PXihNH8I6NcardyMTLcMCsEXQkySdF6jqe9dvCHhLUxE1mfEkt9eV/qTis0UV7PDq3mQ/FL4xeLvjZ4jOr+KdTm1G5YBIoEAWGJR0VEA2jr2Hc19R/sm/8ABNDxZ8ZTZeI/HTT+EvBz7J44SgN5qCHnCjP7pSMfMwzzwO9fZ37Kf/BOHwX8DBaa94oWLxf4xXZKss6f6NZSY5ESd8EnDMPQjHWvsdV+XA4x+Ff0ZGth8BSWFwEOWK7Hh8sqkueo7nHfCz4ReE/gz4VtfD3hHRoNI022XaFjGXc92dz8zsTklmOeTXZnrSjilrzJScnds3WmiDnvRRRSAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCC4hjuYXiljWWNhtZGAIIPUH2r4Q/av8A+CX3h/4nfavEXw1+y+F/ErfM+nP+7sLk5JJO1co5z1HFfe1N21vRrToy5oMTipaM/m68b+AfGHwV8ZPpPiPStQ8N69ZP5iCZGibhiFkjbHzISDhlODjrX1t+zf8A8FFL/wAOi20H4l+bqmnj5I9bjXfcx5PHmjd8ygZ5HP1r9Qvjj+zv4H/aG8LyaL4x0aK8G0i31CJVW7tGJB3RSYJXkDjoccg1+R37Vf8AwTz8b/s/TXes6NHJ4p8Gbmdby3jJmtIweBOuOo/vLxx2rLNsmynivDvD5jTXN0fX5Mzp1KuFlzU2fpx4Y8U6P4y0aDVtC1O11fTJxmO6s5RIjewIPUeh/EUzxfosniPwtq+lxSCGa8tZLdZHBwpZSAT7c9q/GT4J/tFeNPgPrAuvDmos1kx/f6VdMzWs2cZOzPDf7QOa/Tr9nn9sLwb8ereO0jm/sPxJ0bSbxxukwuSYz/Euc988dK/j7izw0zThOusdgl7WlF3TW69T6nC5lSxUeSejPy7+MnwH8YfAvX207xNprxQOzC11CLLW9yo7q3TOOx5HcV57niv3l8XeDNE8f6Dc6N4g02DVNMuF2yW9woP4g9j7g/lX53ftIf8ABPHVvCRvNf8Ah35mr6Mu6WTSWObi3UDOEOf3gHPbNfvPBXi1g8zjDA5panVta/R/5Hi4zK502509Ueq/8Euv+SZ+LP8AsJR/+izX1147P/FEa+P+ofcf+imr5K/4Jh2k9h8O/GENxDJbzJqcYeOVdrKdhzkf419a+Ov+RJ18f9Q+4H/kJq/nDjaUZcZymnpzx/Q+gwSawiT7H4RXh/0qf/ro38zT9M0u91zULew060mv764cJDb28ZeSRuwVR1z9K9Y+Cv7MfjP4+a/Imj2TWejpOy3GsXQKwRckkDj5mx2Ffpp8AP2UfBfwB09JNPtF1TxA6gTaxeIrS7sciMf8s1z6H61/WPEniTlnC+EjRjL2lblXurv5ny2Gy2riZNvRHzB+zd/wTmmuPsmv/FAmJPllh8Pwt83XOLhsdOnyqfqa++dD0HT/AAzpVvpulWUOnafbrtitrZAkaD0AFZfj74jeHfhjoMms+JtVh0qwTIEkzYLsATtUd2OO1fm/+0Z/wUC8Q/EiO60PwSJvDXh9/le83FL2bk5wwb5FI7Dn6V/N1HC8VeKWM9pUbjRv6RS8u59C5YbLIWWrPqf9o79ubwl8G47nSNCkh8UeK1GBBA6va27ZwRM4bO7/AGV5+lfmh8Uvi94s+NHiF9U8T6pPqE7M3kWwJEUAJyEjQdBzV34OfA3xr8fvFkej+E9JuNTuHkX7RdkHyrcMeZJH7Dr9a/Wr9lL/AIJw+CvgStpr3iiGDxf41VQfOuIw9paOG3AwxsPvAgfO2TwMba/p/hvgzJuDaK9nFTrdZPe/6HztfFVsY9XZHxn+yj/wTJ8WfFz7J4h+ICXXg/wox3JZyI0Wo3WCMHYy/u0Iz8zc+g71+sHwv+EvhT4O+G4dD8I6La6Np8fJSBAGkbGCzt1LH1Ndio29qfX0eIxdTEP3nZdjKNNREUCloorhsahRRRTAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAE2+9QXVrHeQSQzxLNDINrJIoKsCOQQasUULTYD4N/ay/wCCYvh34pC98SfDsw+GfFDbppbEr/od22OFCj/VsT3HHNflX468A+L/AIJ+NZdG8R6de+GvENkVcI7bWAPKujqcMp/vKex/D+kXFec/Gv4B+Cf2gPCr6D4z0aPU7cHzLecEpPbSYwJI3ByD+h6HIr1aON932Vdc0Wc8qV9Y6M/LL9m3/gohqHhtrTQPiQ0mpaYNsUWsRjM1uo4BkAHzj6c1+hfhfxXpHjXQ7TWNDv7fU9Muk3xXFu25SD+HHuDX5k/tUf8ABO7xv+z69zrGjeZ4w8Gg5/tC3iAuLfJOFliBPAGPnHH0rxX4K/tBeMvgH4g+3eHNQItJHU3ml3HzW9yoPKsuPlOP4lIIr8b4u8KcDnaeOyV+zq72Wz/yPUwuZzoP2dZXR+1Gn6Dp+k3l5dWdnDbXF66vcSRIAZWAwC3vVm6tYr62lt54xLDKjRujdGUjBB9sE14P+z3+2N4M+O9rFZ+augeJguZdJunByc4zHIQA4+nPtXqvxC+Jnhv4W+H59a8S6rBp1lCMkyHLN7Ko+ZifYV/IuYZBnWFzBYTEUpOrfTz9D6qnXozp88XobWk6PYeH9PistOtILGzjXCQwIERce2P1r5v/AGkv25PC3wbS60XQnj8R+K13RtbxMfKtGxwZGxgkE/dB/Kvlb9pT9v7xD8Tlu9A8Fibw34aYPDNcqwN1fIeBzj90pH8KnOD17V4N8G/gR42+PXidNG8H6PLqdyeZZ2wkMKg8s8hOBj61/SPCHhHOq45lxHLXflf6s+exeaJfu8OvmU/ih8YfFnxj1+TVfE+qzXszt8kAJWGLjACIOBgegr6w/ZN/4Jl+KfitJZeI/iHHceFfCjbJo7Fxi8voyMg4HMQPH3hn2719n/sl/wDBOvwb+z61p4i17Z4s8cR/PHezxlYLIlcFYo920sOf3jDPJxivrxYwgAUbVA4AAAFf0Yq1DA0VhcBBRiuyPCUZTfPUe5yHwx+E3hb4O+GbbQfCmj2+lWEChf3SDe+O7t1Y+5rsvwoUYpa8xycneTOiyWiCiiikAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAEE1uk8bxuodHBDqwBBB4II96+Fv2rv+CYfhr4nrd+IfhyLfwv4mwWbT8FbK6YnJJ/uMcnkDHtX3hTG71tSrVKLvBkNKS1P5vvH3w78X/BTxg+k+I9LvtA1mzlJjdwybtp4kifHzLnHzA+lQeMfiN4t+KF9ZN4h1m+1+5hUQW6zMXIycBVUDqfYZr+gD42fAbwT8ePCc+j+MdFh1GLawhugqrcWzE43RSYyh+nHrXzj+xh+xP8MPAv9o+KRp1xr2tW+oTW9rPrTRzi1EblVaNQihXx1br6Yr2o1sNWaxNWknOPWyOflkrqL0Pkr9lD/gmR4o+K/wBk8RfELz/Cfhh18yOxZCt9cYYcMhH7tSM9eea/V34Z/Cnwt8H/AA3BoPhLRrbRtNj5McC4LtjlmbqWPvXVj5WwOnpUwry8RiqmIl72iN4U1FaDMHNPoorjNAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//Z" alt="Logo MAGSUL">
+    <div class="header-text">
+      <h1>MAGSUL</h1>
+      <p>Faculdade de Ponta Porã — Excelência em Educação Jurídica</p>
+    </div>
+  </div>
+  <div class="header-strip">Disciplina: Processo do Trabalho &nbsp;|&nbsp; Avaliação Formal</div>
+  <div class="header-autor">Elaborado por: Prof. Adriano Március de Souza</div>
+</header>
+
+<!-- CRONÔMETRO -->
+<div id="cronometro-bar" style="display:none;">
+  <span>⏱ Tempo restante</span>
+  <span id="timer-display">02:00:00</span>
+  <span id="questoes-respondidas">0 / 20 respondidas</span>
+</div>
+
+<div class="container">
+
+  <!-- TELA INÍCIO -->
+  <div id="tela-inicio">
+    <h2>Questionário de Múltipla Escolha</h2>
+    <p class="subtitle">Avaliação formal — 2 horas | 20 questões | Valor: 10,0 pontos</p>
+    <div class="temas-box">
+      <div class="temas-titulo">Temas abordados nesta avaliação</div>
+      <div class="temas-grid">
+        <div class="tema-item">
+          <span class="tema-num">I</span>
+          <div>
+            <strong>Recurso Ordinário</strong>
+            <span>Cabimento, prazo, efeitos, princípios recursais e jus postulandi</span>
+          </div>
+        </div>
+        <div class="tema-item">
+          <span class="tema-num">II</span>
+          <div>
+            <strong>Embargos de Declaração</strong>
+            <span>Hipóteses de cabimento, efeito interruptivo, efeito infringente e protelatórios</span>
+          </div>
+        </div>
+        <div class="tema-item">
+          <span class="tema-num">III</span>
+          <div>
+            <strong>Recurso de Revista</strong>
+            <span>Admissibilidade, prequestionamento, depósito recursal e divergência jurisprudencial</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="info-grid">
+      <div class="full">
+        <label>Nome completo do aluno *</label>
+        <input type="text" id="aluno-nome" placeholder="Digite seu nome completo" autocomplete="name">
+      </div>
+      <div>
+        <label>RA / Matrícula *</label>
+        <input type="text" id="aluno-ra" placeholder="Ex.: 2024001234">
+      </div>
+      <div>
+        <label>Turma / Período *</label>
+        <input type="text" id="aluno-turma" placeholder="Ex.: 5º Período — Direito">
+      </div>
+    </div>
+    <div class="instrucoes">
+      <strong>Instruções importantes:</strong><br>
+      • A prova contém <strong>20 questões</strong> de múltipla escolha, valendo <strong>10 pontos</strong> (0,5 pt cada).<br>
+      • Ao clicar em <em>Iniciar Avaliação</em>, um cronômetro de <strong>2 horas</strong> será ativado automaticamente.<br>
+      • A prova só pode ser <strong>iniciada uma única vez</strong> neste dispositivo.<br>
+      • Ao concluir, o resultado será enviado automaticamente ao professor.<br>
+      • Não feche ou atualize a página durante a realização.
+    </div>
+    <button class="btn-primary" onclick="iniciarProva()">▶ Iniciar Avaliação</button>
+  </div>
+
+  <!-- TELA QUIZ -->
+  <div id="tela-quiz">
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div id="questoes-container"></div>
+    <div class="submit-area">
+      <button class="btn-primary" onclick="finalizarProva()">✔ Finalizar e Enviar Avaliação</button>
+      <p>Certifique-se de ter respondido todas as questões antes de finalizar.</p>
+    </div>
+  </div>
+
+  <!-- TELA RESULTADO -->
+  <div id="tela-resultado">
+    <div class="resultado-icon" id="res-icon">🎓</div>
+    <h2>Avaliação Concluída</h2>
+    <div class="nota-display" id="res-nota">--</div>
+    <div class="nota-label">pontos de 10,0</div>
+    <div class="resultado-detalhe" id="res-detalhe"></div>
+    <div id="email-status-msg"></div>
+    <br>
+    <button class="gabarito-toggle" onclick="toggleGabarito()">VER GABARITO COMENTADO</button>
+    <div id="gabarito-area"></div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════
+// BANCO DE QUESTÕES
+// ═══════════════════════════════════
+const questoes = [
+  // REUSO ORDINÁRIO (7)
+  {
+    tema:"Recurso Ordinário",
+    caso:"João ajuizou reclamação trabalhista contra sua ex-empregadora. Em audiência, após tentativa frustrada de conciliação, o juiz proferiu sentença oral extinguindo o processo sem resolução do mérito por ausência de pressuposto processual. O advogado de João, inconformado, deseja interpor o recurso adequado.",
+    enunciado:"Qual é o recurso cabível contra sentença trabalhista que extingue o processo sem julgamento do mérito?",
+    opcoes:["Agravo de instrumento, pois a decisão é de natureza interlocutória.","Recurso Ordinário ordinário, por ser o recurso genérico cabível contra sentenças definitivas e terminativas na Justiça do Trabalho.","Recurso de revista, desde que demonstrada divergência jurisprudencial.","Mandado de segurança, por inexistir outro meio de impugnação."],
+    correta:1,
+    comentario:"O recurso ordinário (art. 895 da CLT) é o recurso cabível contra sentenças — tanto as definitivas quanto as terminativas — proferidas pelas Varas do Trabalho."
+  },
+  {
+    tema:"Recurso Ordinário",
+    caso:"Maria foi dispensada sem justa causa. Ajuizou reclamação trabalhista e obteve sentença favorável. A empresa interpôs recurso ordinário. O TRT reformou integralmente a sentença, julgando improcedentes todos os pedidos de Maria.",
+    enunciado:"Diante da reforma integral da sentença pelo TRT, qual recurso Maria poderá interpor?",
+    opcoes:["A decisão do TRT é irrecorrível, pois ele é a última instância para reapreciar fatos e provas.","Maria poderá interpor embargos infringentes ao próprio TRT se a decisão não for unânime.","Maria poderá interpor recurso de revista ao TST, desde que preenchidos os requisitos específicos de admissibilidade.","Maria poderá ajuizar ação rescisória imediatamente, independentemente do trânsito em julgado."],
+    correta:2,
+    comentario:"Após julgamento do recurso ordinário pelo TRT, o recurso cabível para o TST é o Recurso de Revista (art. 896 da CLT), sujeito a requisitos específicos."
+  },
+  {
+    tema:"Recurso Ordinário",
+    caso:"Um trabalhador rural interpôs recurso ordinário da sentença desfavorável. Seu advogado apresentou razões com fundamentação genérica 'a decisão é injusta', sem impugnar especificamente os fundamentos da sentença.",
+    enunciado:"Qual será o destino processual desse recurso ordinário?",
+    opcoes:["Será provido, pois no processo do trabalho vigora o princípio do jus postulandi, dispensando fundamentação técnica.","Não será conhecido, por ausência de dialeticidade — o recurso deve atacar especificamente os fundamentos da sentença recorrida.","Será remetido ao Ministério Público do Trabalho para parecer antes do julgamento.","Será convertido em agravo regimental pelo relator."],
+    correta:1,
+    comentario:"O princípio da dialeticidade recursal exige que o recorrente impugne especificamente os fundamentos da decisão. Recurso sem fundamentação específica não é conhecido (Súmula 422 do TST)."
+  },
+  {
+    tema:"Recurso Ordinário",
+    caso:"Carlos, empregado doméstico, obteve sentença parcialmente procedente. Apenas a empresa interpôs recurso ordinário. O TRT, ao analisar o recurso, identificou que o juiz de origem havia fixado indenização por danos morais em valor excessivo.",
+    enunciado:"Pode o TRT, ao julgar o recurso ordinário interposto só pela empresa, reduzir o valor da indenização por danos morais fixada em favor do trabalhador?",
+    opcoes:["Não, pois o TRT não pode apreciar matéria que não foi objeto de recurso do trabalhador.","Sim, pois a empresa devolveu ao TRT a matéria relativa ao quantum indenizatório; o Tribunal pode reduzir o valor dentro dos limites do efeito devolutivo, sem que isso configure reformatio in pejus.","Não, pois a redução configuraria reformatio in pejus em desfavor do trabalhador recorrido.","Sim, mas apenas se o Ministério Público do Trabalho emitir parecer favorável à revisão."],
+    correta:1,
+    comentario:"Sim. A empresa devolveu ao TRT, pelo efeito devolutivo do Recurso Ordinário (art. 899 da CLT), a matéria do quantum dos danos morais. O TRT pode reduzi-lo sem incorrer em reformatio in pejus — esse princípio protege o recorrente (a empresa) contra o agravamento de sua própria situação pelo seu próprio recurso. A redução beneficia quem recorreu; o trabalhador recorrido não sofre piora além do objeto impugnado."
+  },
+  {
+    tema:"Recurso Ordinário",
+    caso:"A sentença foi publicada na quinta-feira. O advogado da empresa perdeu o prazo de 8 dias. Tentou interpor o recurso no 10º dia, alegando problema no sistema eletrônico do tribunal no 7º e 8º dias.",
+    enunciado:"Como o TRT deve tratar o recurso ordinário interposto fora do prazo legal?",
+    opcoes:["Deve conhecê-lo e julgá-lo, aplicando-se a fungibilidade recursal.","Deve conceder novo prazo à parte, por força do princípio protetor.","Deve negar seguimento por intempestividade, ressalvada a comprovação de justo impedimento pelo sistema eletrônico.","Deve converter o recurso em embargos de declaração, que não têm prazo preclusivo."],
+    correta:2,
+    comentario:"O recurso intempestivo não é conhecido. Porém, falhas comprovadas em sistemas eletrônicos do próprio tribunal podem ser reconhecidas como justo impedimento, desde que demonstradas documentalmente."
+  },
+  {
+    tema:"Recurso Ordinário",
+    caso:"Pedro, empregado doméstico, obteve sentença desfavorável. Deseja recorrer sem advogado. O prazo recursal termina na sexta-feira.",
+    enunciado:"Sobre o jus postulandi e o recurso ordinário, é correto afirmar que:",
+    opcoes:["Pedro pode interpor o recurso ordinário pessoalmente nas Varas do Trabalho, sem necessidade de advogado, por força do jus postulandi previsto no art. 791 da CLT.","Pedro necessariamente precisará de advogado para interpor o recurso ordinário, pois o jus postulandi não se aplica em instância recursal.","O prazo de 8 dias é contado em dobro para o trabalhador que litiga sem advogado.","Pedro deve ingressar com a peça recursal diretamente no TRT dentro do prazo."],
+    correta:0,
+    comentario:"O jus postulandi (art. 791 da CLT) permite que o empregado recorra pessoalmente nas instâncias ordinárias, incluindo o TRT."
+  },
+  {
+    tema:"Recurso Ordinário",
+    caso:"Luísa ajuizou reclamação trabalhista e obteve sentença parcialmente favorável, mas a empresa interpôs Recurso Ordinário pedindo a redução das verbas deferidas. Luísa, que inicialmente não havia recorrido por aceitar o resultado, agora pretende também ampliar a condenação em razão da insurgência da empresa, e quer saber como fazê-lo dentro do prazo das contrarrazões.",
+    enunciado:"Diante do Recurso Ordinário interposto pela empresa, qual instituto processual permite a Luísa também recorrer para ampliar a condenação, mesmo após encerrado o prazo recursal principal?",
+    opcoes:["Embargos de declaração, pois visam integrar eventual omissão da sentença.","Recurso adesivo: como a empresa interpôs Recurso Ordinário, Luísa pode aderir ao recurso principal e ampliar os pedidos dentro do prazo das contrarrazões, subordinando seu recurso ao principal.","Recurso Ordinário autônomo, interposto diretamente ao TRT de forma independente.","Mandado de segurança, para garantir o direito de ampliar a condenação sem necessidade de recurso."],
+    correta:1,
+    comentario:"O recurso adesivo (art. 997, § 1º, do CPC, aplicado subsidiariamente ao processo do trabalho) é cabível exatamente nessa situação: a empresa interpôs Recurso Ordinário, o que abre a Luísa a possibilidade de aderir ao recurso principal dentro do prazo das contrarrazões. O recurso adesivo é subordinado — depende necessariamente de recurso principal da parte contrária — e fica prejudicado se o recurso principal não for admitido ou for desistido."
+  },
+
+  // EMBARGOS DE DECLARAÇÃO (7)
+  {
+    tema:"Embargos de Declaração",
+    caso:"A sentença trabalhista condenou a empresa ao pagamento de horas extras, mas quedou-se omissa quanto ao período em que elas deveriam incidir. O advogado do trabalhador quer sanar a omissão.",
+    enunciado:"Qual recurso deve ser interposto para sanar a omissão da sentença, e qual é o prazo no processo do trabalho?",
+    opcoes:["Recurso Ordinário no prazo de 8 dias, pois é o único recurso cabível contra sentença.","Embargos de declaração no prazo de 5 dias, para suprir a omissão apontada.","Agravo regimental no prazo de 15 dias ao próprio juízo.","Recurso de revista ao TST no prazo de 8 dias, por violação de lei federal."],
+    correta:1,
+    comentario:"Os embargos de declaração (art. 897-A da CLT) são o instrumento adequado para sanar omissão, obscuridade ou contradição, com prazo de 5 dias no processo do trabalho."
+  },
+  {
+    tema:"Embargos de Declaração",
+    caso:"O TRT proferiu acórdão que simultaneamente reconheceu o vínculo empregatício do autor E declarou a prescrição total dos créditos, tornando os dois capítulos logicamente incompatíveis.",
+    enunciado:"Em qual hipótese específica de cabimento se enquadram os embargos de declaração nessa situação?",
+    opcoes:["Omissão, pois o acórdão deixou de decidir sobre questão relevante.","Contradição, pois os dois capítulos do acórdão são logicamente incompatíveis.","Obscuridade, pois a decisão está redigida de forma confusa.","Erro material, pois houve engano na elaboração do acórdão."],
+    correta:1,
+    comentario:"A contradição ocorre quando os fundamentos ou dispositivos da decisão são logicamente inconciliáveis entre si (art. 897-A, I, da CLT)."
+  },
+  {
+    tema:"Embargos de Declaração",
+    caso:"A empresa opôs embargos de declaração contra sentença que a condenou ao pagamento de adicional de insalubridade. Os embargos não apontaram omissão, contradição ou obscuridade reais — apenas reiteraram argumentos já rejeitados, com o claro intuito de ganhar mais 5 dias.",
+    enunciado:"Como o juízo deve reagir diante de embargos de declaração manifestamente protelatórios?",
+    opcoes:["Deve recebê-los e, mesmo sem modificar a decisão, considerar o prazo do recurso ordinário interrompido.","Deve indeferi-los liminarmente, sem qualquer consequência para a parte.","Deve rejeitar os embargos e condenar o embargante ao pagamento de multa de até 2% sobre o valor da causa, podendo vedá-los em caso de reiteração.","Deve converter os embargos em recurso ordinário, aplicando a fungibilidade recursal."],
+    correta:2,
+    comentario:"O art. 897-A, § 2º, da CLT c/c art. 1.026 do CPC prevê multa de até 2% do valor da causa para embargos protelatórios, e até 10% em caso de reiteração."
+  },
+  {
+    tema:"Embargos de Declaração",
+    caso:"O trabalhador opôs embargos de declaração contra a sentença. Os embargos foram acolhidos para sanar uma omissão e, ao integrá-los, o juiz modificou o resultado do julgamento, passando a reconhecer o vínculo empregatício.",
+    enunciado:"A modificação do resultado pelo juiz ao julgar os embargos de declaração é tecnicamente denominada de:",
+    opcoes:["Reformatio in pejus, vedada no processo do trabalho.","Efeito infringente dos embargos de declaração, admitido excepcionalmente quando necessário para sanar a omissão ou contradição.","Julgamento ultra petita, que torna nula a decisão.","Embargos de divergência, instituto próprio do TST."],
+    correta:1,
+    comentario:"O efeito infringente (ou modificativo) é admitido excepcionalmente nos embargos de declaração quando o saneamento inevitavelmente implica alteração do resultado."
+  },
+  {
+    tema:"Embargos de Declaração",
+    caso:"Fernanda perdeu o prazo para o recurso ordinário porque acreditava que os embargos de declaração opostos pela parte contrária haviam interrompido o prazo recursal também para ela.",
+    enunciado:"Sobre o efeito interruptivo dos embargos de declaração no processo do trabalho, é correto afirmar que:",
+    opcoes:["Os embargos interrompem o prazo recursal apenas para a parte que os opôs, não para a parte contrária.","Os embargos interrompem o prazo recursal para ambas as partes, recomeçando a contagem integral do prazo após a intimação da decisão dos embargos.","Os embargos suspendem (não interrompem) o prazo, que retoma do ponto em que parou.","Os embargos não afetam o prazo do recurso ordinário em nenhuma hipótese."],
+    correta:1,
+    comentario:"A oposição de embargos de declaração interrompe (não suspende) o prazo recursal para ambas as partes (art. 897-A, § 1º, da CLT). O prazo recomeça integralmente após a intimação."
+  },
+  {
+    tema:"Embargos de Declaração",
+    caso:"O acórdão do TRT não se pronunciou sobre o pedido de horas de sobreaviso, apesar de ter sido expressamente requerido nas razões do recurso ordinário. O trabalhador planeja recorrer ao TST.",
+    enunciado:"Por que é essencial que o trabalhador oponha embargos de declaração antes de interpor o Recurso de Revista ao TST?",
+    opcoes:["Para aumentar o prazo do Recurso de Revista de 8 para 15 dias.","Para cumprir o requisito do prequestionamento: o TST só aprecia matérias que tenham sido expressamente enfrentadas pelo TRT.","Porque o Recurso de Revista depende do depósito recursal, que só pode ser feito após os embargos.","Para evitar a deserção do recurso por ausência de sustentação oral."],
+    correta:1,
+    comentario:"O prequestionamento é pressuposto indispensável do Recurso de Revista (Súmula 297 do TST). Se o TRT não se pronunciou, é necessário opor embargos de declaração para forçar o tribunal a decidir."
+  },
+  {
+    tema:"Embargos de Declaração",
+    caso:"O juiz proferiu sentença determinando o pagamento de 'verbas rescisórias legais devidas', sem especificar quais eram essas verbas nem seus valores. Na fase de execução, as partes divergem quanto ao conteúdo da condenação.",
+    enunciado:"Qual vício da decisão justificaria os embargos de declaração nessa situação?",
+    opcoes:["Contradição — busca-se eliminar a antinomia entre os fundamentos da sentença.","Omissão — busca-se que o juiz complemente a sentença com os itens não decididos.","Obscuridade — busca-se que o juiz esclareça o sentido e o alcance da decisão.","Erro material — busca-se a correção de equívoco aritmético na conta de liquidação."],
+    correta:2,
+    comentario:"A obscuridade consiste na ausência de clareza que torna a decisão de difícil compreensão. Quando o dispositivo não especifica o que foi concedido, cabem embargos de declaração para esclarecimento."
+  },
+
+  // RECURSO DE REVISTA (6)
+  {
+    tema:"Recurso de Revista",
+    caso:"A empresa foi condenada pelo TRT da 15ª Região ao pagamento de adicional de periculosidade a todos os empregados que trafegavam de motocicleta. O TST possui entendimento sumulado contrário, exigindo que o empregado utilize a moto como instrumento principal de trabalho.",
+    enunciado:"Qual é o fundamento correto para a empresa interpor Recurso de Revista ao TST nessa situação?",
+    opcoes:["Violação direta à Constituição Federal, por ofensa ao princípio da isonomia.","Divergência jurisprudencial com Súmula do TST, hipótese de cabimento prevista no art. 896, 'a', da CLT.","Contrariedade a Orientação Jurisprudencial do CSJT.","Reexame de fatos e provas para reforma da decisão do TRT."],
+    correta:1,
+    comentario:"O Recurso de Revista é cabível quando a decisão do TRT for contrária a Súmula do TST (art. 896, 'a', da CLT). No caso, a contrariedade à Súmula 447 do TST fundamenta o recurso."
+  },
+  {
+    tema:"Recurso de Revista",
+    caso:"O TRT da 2ª Região proferiu acórdão reconhecendo relação de emprego entre um motorista de aplicativo e a plataforma digital. A empresa interpôs Recurso de Revista sustentando divergência com acórdãos de outros TRTs que negaram o vínculo.",
+    enunciado:"Para que o Recurso de Revista seja admitido com base em divergência jurisprudencial, qual requisito formal é indispensável?",
+    opcoes:["Transcrição de pelo menos três acórdãos divergentes de TRTs distintos.","Juntada de certidão de objeto e pé expedida pelo TRT de origem.","Transcrição do trecho do acórdão divergente que demonstre a tese contrária, com indicação da fonte (tribunal, processo, data).","Demonstração de que a divergência se refere exclusivamente a matéria constitucional."],
+    correta:2,
+    comentario:"A Súmula 337 do TST exige que o Recurso de Revista indique a fonte de publicação do aresto divergente e transcreva o trecho que configura o dissenso."
+  },
+  {
+    tema:"Recurso de Revista",
+    caso:"A empresa interpôs Recurso de Revista sem efetuar o depósito recursal exigido pelo art. 899 da CLT, alegando que é empresa pública federal e, portanto, dispensada do depósito.",
+    enunciado:"A dispensa do depósito recursal para empresas públicas é correta segundo a jurisprudência do TST?",
+    opcoes:["Sim, pois empresas públicas integram a Administração Pública e gozam dos mesmos benefícios processuais da Fazenda Pública.","Não, a dispensa do depósito recursal aplica-se apenas às entidades de direito público (União, Estados, Municípios e autarquias), não às empresas públicas e sociedades de economia mista.","Sim, desde que a empresa pública preste serviço essencial à população.","Não, mas o prazo para o depósito pode ser estendido por decisão fundamentada do relator."],
+    correta:1,
+    comentario:"Segundo a Súmula 86 do TST, a isenção do depósito recursal beneficia apenas a Fazenda Pública. Empresas públicas e sociedades de economia mista estão sujeitas ao depósito recursal."
+  },
+  {
+    tema:"Recurso de Revista",
+    caso:"O acórdão do TRT da 4ª Região fixou horas extras com base em prova testemunhal, contrariando os cartões de ponto apresentados pela empresa. Esta quer recorrer ao TST sustentando que o TRT valorou mal as provas.",
+    enunciado:"O TST poderá reapreciar as provas apresentadas no processo para reformar o acórdão do TRT?",
+    opcoes:["Sim, pois o TST é a última instância trabalhista e tem cognição plena.","Sim, mas apenas as provas documentais, não as testemunhais.","Não, pois o Recurso de Revista é de natureza extraordinária, e o TST não reexamina fatos e provas (Súmula 126 do TST).","Não, mas o TST pode determinar o retorno dos autos ao TRT para nova instrução probatória."],
+    correta:2,
+    comentario:"A Súmula 126 do TST é categórica: o TST não pode rever fatos e provas, pois o Recurso de Revista é extraordinário, destinado à uniformização da interpretação da lei."
+  },
+  {
+    tema:"Recurso de Revista",
+    caso:"O TRT proferiu acórdão por maioria de votos (3 × 2), reformando sentença para julgar improcedente o pedido de reconhecimento de vínculo. O trabalhador deseja combater a decisão.",
+    enunciado:"Além do Recurso de Revista, existe outro recurso específico aplicável quando o acórdão do TRT não for unânime em julgamento de mérito?",
+    opcoes:["Sim, os Embargos Infringentes previstos no Regimento Interno do TRT, se houver divergência em matéria de mérito.","Sim, o Agravo de Instrumento, para destrancar o Recurso de Revista eventualmente denegado.","Não, pois o processo do trabalho não admite embargos infringentes após a reforma da CLT.","Sim, os Embargos de Divergência diretamente ao TST."],
+    correta:0,
+    comentario:"Os Embargos Infringentes (art. 894 da CLT) são cabíveis em acórdãos não unânimes de mérito proferidos em julgamento de recurso ordinário, quando houver divergência sobre matéria de fato."
+  },
+  {
+    tema:"Recurso de Revista",
+    caso:"O Recurso de Revista interposto pela empresa foi denegado pelo Presidente do TRT de origem, que entendeu não estarem preenchidos os pressupostos de admissibilidade. A empresa quer levar a matéria ao TST.",
+    enunciado:"Qual é o recurso adequado para impugnar a decisão que denega seguimento ao Recurso de Revista?",
+    opcoes:["Mandado de segurança ao TST.","Agravo de instrumento ao TST, no prazo de 8 dias, para destrancar o Recurso de Revista.","Reclamação constitucional ao STF por usurpação de competência.","Embargos de declaração ao próprio TRT, apontando omissão na decisão denegatória."],
+    correta:1,
+    comentario:"O Agravo de Instrumento (art. 897, 'b', da CLT) é o recurso cabível para destrancar o Recurso de Revista denegado pelo TRT, dirigido ao TST no prazo de 8 dias."
+  }
+];
+
+const GABARITO = questoes.map(q => q.correta);
+let timerInterval = null;
+let segundosRestantes = 7200;
+let provaIniciada = false;
+let dadosAluno = {};
+
+// ═══════════ INICIAR ═══════════
+function iniciarProva() {
+  if (provaIniciada) return;
+  const nome  = document.getElementById('aluno-nome').value.trim();
+  const ra    = document.getElementById('aluno-ra').value.trim();
+  const turma = document.getElementById('aluno-turma').value.trim();
+  if (!nome || !ra || !turma) { alert('Por favor, preencha todos os campos antes de iniciar a avaliação.'); return; }
+  provaIniciada = true;
+  dadosAluno = { nome, ra, turma, inicio: new Date().toLocaleString('pt-BR') };
+  document.getElementById('tela-inicio').style.display = 'none';
+  document.getElementById('tela-quiz').style.display = 'block';
+  document.getElementById('cronometro-bar').style.display = 'flex';
+  renderQuestoes();
+  iniciarCronometro();
+}
+
+// ═══════════ RENDER ═══════════
+function renderQuestoes() {
+  const letras = ['A','B','C','D'];
+  let html = '';
+  questoes.forEach((q, idx) => {
+    html += `<div class="questao-card" id="qcard-${idx}">
+      <div class="questao-num">QUESTÃO ${String(idx+1).padStart(2,'0')}</div>
+      <div class="tema-tag"></div>
+      <div class="caso-pratico">${q.caso}</div>
+      <div class="enunciado">${q.enunciado}</div>
+      <ul class="opcoes">
+        ${q.opcoes.map((op,oi)=>`<li>
+          <input type="radio" name="q${idx}" id="q${idx}o${oi}" value="${oi}" onchange="atualizarProgresso()">
+          <label for="q${idx}o${oi}"><span class="letra-opcao">${letras[oi]}</span><span>${op}</span></label>
+        </li>`).join('')}
+      </ul>
+    </div>`;
+  });
+  document.getElementById('questoes-container').innerHTML = html;
+}
+
+// ═══════════ PROGRESSO ═══════════
+function atualizarProgresso() {
+  const resp = questoes.filter((_,i)=>document.querySelector(`input[name="q${i}"]:checked`)).length;
+  document.getElementById('progress-fill').style.width = (resp/questoes.length*100)+'%';
+  document.getElementById('questoes-respondidas').textContent = `${resp} / ${questoes.length} respondidas`;
+}
+
+// ═══════════ CRONÔMETRO ═══════════
+function iniciarCronometro() {
+  timerInterval = setInterval(()=>{
+    segundosRestantes--;
+    const h=String(Math.floor(segundosRestantes/3600)).padStart(2,'0');
+    const m=String(Math.floor((segundosRestantes%3600)/60)).padStart(2,'0');
+    const s=String(segundosRestantes%60).padStart(2,'0');
+    document.getElementById('timer-display').textContent=`${h}:${m}:${s}`;
+    if(segundosRestantes<=600) document.getElementById('cronometro-bar').classList.add('aviso');
+    if(segundosRestantes<=0){ clearInterval(timerInterval); alert('⏰ Tempo esgotado! Sua prova será finalizada automaticamente.'); finalizarProva(true); }
+  },1000);
+}
+
+// ═══════════ FINALIZAR ═══════════
+function finalizarProva(forcado=false){
+  const resp = questoes.filter((_,i)=>document.querySelector(`input[name="q${i}"]:checked`)).length;
+  if(!forcado && resp<questoes.length){
+    if(!confirm(`Você respondeu apenas ${resp} de ${questoes.length} questões. Deseja finalizar mesmo assim?`)) return;
+  }
+  clearInterval(timerInterval);
+  let acertos=0;
+  const respostas = questoes.map((_,i)=>{
+    const sel=document.querySelector(`input[name="q${i}"]:checked`);
+    const marcada=sel?parseInt(sel.value):-1;
+    if(marcada===GABARITO[i]) acertos++;
+    return marcada;
+  });
+  const nota=(acertos*0.5).toFixed(1);
+  const fim=new Date().toLocaleString('pt-BR');
+  const tempoGasto=formatarTempo(7200-segundosRestantes);
+  dadosAluno={...dadosAluno,fim,tempoGasto,acertos,erros:questoes.length-acertos,nota,respostas};
+
+  document.getElementById('tela-quiz').style.display='none';
+  document.getElementById('cronometro-bar').style.display='none';
+  document.getElementById('tela-resultado').style.display='block';
+  document.getElementById('res-icon').textContent=acertos>=14?'🎓':acertos>=10?'📚':'⚠️';
+  document.getElementById('res-nota').textContent=nota.replace('.',',');
+  document.getElementById('res-detalhe').innerHTML=`
+    <strong>Aluno:</strong> ${dadosAluno.nome}<br>
+    <strong>RA / Matrícula:</strong> ${dadosAluno.ra}<br>
+    <strong>Turma:</strong> ${dadosAluno.turma}<br>
+    <strong>Início:</strong> ${dadosAluno.inicio}<br>
+    <strong>Término:</strong> ${fim}<br>
+    <strong>Tempo utilizado:</strong> ${tempoGasto}<br>
+    <strong>Acertos:</strong> ${acertos} de ${questoes.length}<br>
+    <strong>Erros:</strong> ${questoes.length-acertos}<br>
+    <strong>Nota final:</strong> ${nota.replace('.',',')} / 10,0`;
+  window.scrollTo({top:0,behavior:'smooth'});
+  enviarEmail(dadosAluno,respostas);
+}
+
+function formatarTempo(seg){
+  return `${String(Math.floor(seg/3600)).padStart(2,'0')}h ${String(Math.floor((seg%3600)/60)).padStart(2,'0')}min ${String(seg%60).padStart(2,'0')}s`;
+}
+
+// ═══════════ ENVIO DE EMAIL ═══════════
+// Estratégia: tenta FormSubmit (zero configuração, apenas precisa confirmar email uma vez)
+// Fallback: abre mailto com o relatório completo preenchido
+async function enviarEmail(dados, respostas){
+  const statusEl = document.getElementById('email-status-msg');
+  statusEl.innerHTML = '<div class="email-status ok"><span class="spinner"></span>Enviando resultado ao professor...</div>';
+
+  const letras=['A','B','C','D'];
+  let linhas='';
+  questoes.forEach((q,i)=>{
+    const m=respostas[i];
+    const c=GABARITO[i];
+    linhas+=`Q${String(i+1).padStart(2,'0')} []: Marcou ${m>=0?letras[m]:'---'} | Correta: ${letras[c]} | ${m===c?'CERTO':'ERRADO'}\n`;
+  });
+
+  const corpo=`MAGSUL - Faculdade de Ponta Pora
+Disciplina: Processo do Trabalho
+RELATORIO DE AVALIACAO
+
+DADOS DO ALUNO
+Aluno: ${dados.nome}
+RA/Matricula: ${dados.ra}
+Turma: ${dados.turma}
+Inicio: ${dados.inicio}
+Termino: ${dados.fim}
+Tempo utilizado: ${dados.tempoGasto}
+
+RESULTADO
+Acertos: ${dados.acertos} / ${questoes.length}
+Erros: ${dados.erros}
+Nota Final: ${dados.nota} / 10,0
+
+GABARITO DETALHADO
+${linhas}
+Enviado automaticamente pelo sistema de avaliacao MAGSUL.`;
+
+  // Tenta via FormSubmit (https://formsubmit.co) — sem necessidade de conta, sem backend
+  try {
+    const formData = new FormData();
+    formData.append('_to', 'prof.adrianomarciusdesouza@magsul.edu.br');
+    formData.append('_subject', `[MAGSUL] Avaliação – ${dados.nome} – Nota ${dados.nota}`);
+    formData.append('Aluno', dados.nome);
+    formData.append('RA_Matricula', dados.ra);
+    formData.append('Turma', dados.turma);
+    formData.append('Inicio', dados.inicio);
+    formData.append('Termino', dados.fim);
+    formData.append('Tempo_Utilizado', dados.tempoGasto);
+    formData.append('Acertos', `${dados.acertos} de ${questoes.length}`);
+    formData.append('Nota_Final', `${dados.nota} / 10,0`);
+    formData.append('Gabarito_Detalhado', linhas);
+    formData.append('_captcha', 'false');
+    formData.append('_template', 'table');
+
+    const res = await fetch('https://formsubmit.co/prof.adrianomarciusdesouza@magsul.edu.br', {
+      method: 'POST',
+      body: formData
+    });
+
+    if(res.ok){
+      statusEl.innerHTML = '<div class="email-status ok">✅ Resultado enviado ao professor com sucesso!</div>';
+    } else {
+      throw new Error('Falha FormSubmit');
+    }
+  } catch(e) {
+    // Fallback: mailto
+    const assunto=encodeURIComponent(`[MAGSUL] Avaliacao – ${dados.nome} – Nota ${dados.nota}`);
+    const corpoEnc=encodeURIComponent(corpo);
+    const link=`mailto:prof.adrianomarciusdesouza@magsul.edu.br?subject=${assunto}&body=${corpoEnc}`;
+    statusEl.innerHTML=`<div class="email-status erro">
+      ⚠️ Não foi possível enviar automaticamente.<br>
+      <a href="${link}" style="color:var(--red);font-weight:600;text-decoration:underline;">
+        📧 Clique aqui para enviar ao professor manualmente
+      </a><br>
+      <small style="display:block;margin-top:6px;font-size:.75rem;">Seu cliente de e-mail será aberto com todos os dados preenchidos automaticamente.</small>
+    </div>`;
+  }
+}
+
+// ═══════════ GABARITO ═══════════
+let gabaritoVisivel=false;
+function toggleGabarito(){
+  gabaritoVisivel=!gabaritoVisivel;
+  const area=document.getElementById('gabarito-area');
+  if(!gabaritoVisivel){area.innerHTML='';return;}
+  const letras=['A','B','C','D'];
+  const respostas=dadosAluno.respostas||[];
+  let html='<h3 style="font-family:\'Playfair Display\',serif;color:var(--navy);margin-bottom:16px;">Gabarito Comentado</h3>';
+  questoes.forEach((q,i)=>{
+    const m=respostas[i]??-1;
+    const c=GABARITO[i];
+    const ok=m===c;
+    html+=`<div class="gb-item ${ok?'correto':'errado'}">
+      <div class="gb-q">Q${String(i+1).padStart(2,'0')} ·— ${ok?'✓ CORRETO':'✗ ERRADO'}</div>
+      <div class="gb-info">Sua resposta: <strong>${m>=0?letras[m]:'Não respondida'}</strong> | Gabarito: <strong>${letras[c]}</strong></div>
+      <div style="margin-top:8px;font-size:.85rem;color:#3a3a3a;">${q.comentario}</div>
+    </div>`;
+  });
+  area.innerHTML=html;
+}
+
+// Proteger página durante a prova
+window.addEventListener('beforeunload',e=>{
+  if(provaIniciada && document.getElementById('tela-quiz').style.display!=='none'){
+    e.preventDefault(); e.returnValue='';
+  }
+});
+</script>
+</body>
+</html>
